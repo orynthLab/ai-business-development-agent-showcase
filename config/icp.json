@@ -1,0 +1,58 @@
+{
+  "companyTypes": [
+    "Early-stage Startup",
+    "Seed Startup",
+    "Bootstrapped Startup",
+    "Small Business",
+    "SaaS Company",
+    "Software Company",
+    "Product Company",
+    "Digital Agency",
+    "Web Agency",
+    "Mobile Agency",
+    "Software Consulting Firm",
+    "AI Startup",
+    "Healthcare Tech",
+    "Insurtech",
+    "Logistics Company",
+    "Fintech"
+  ],
+  "industries": [
+    "SaaS",
+    "AI",
+    "Healthcare",
+    "Insurance",
+    "Logistics",
+    "Real Estate",
+    "Legal",
+    "Finance",
+    "E-commerce",
+    "Manufacturing",
+    "Education",
+    "HR Tech"
+  ],
+  "employeeRange": {
+    "min": 1,
+    "max": 30
+  },
+  "targetCountries": [
+    "United States",
+    "Canada",
+    "United Kingdom",
+    "Australia",
+    "Germany",
+    "Netherlands",
+    "India",
+    "Singapore",
+    "United Arab Emirates"
+  ],
+  "exclusions": [
+    "Fortune 500",
+    "Government organization",
+    "University",
+    "Non-profit (unless manually approved)",
+    "Closed company",
+    "Blacklisted company",
+    "Marked Do Not Contact"
+  ]
+}

@@ -1,0 +1,315 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>AI Business Development Agent — Dashboard</title>
+<style>
+  :root {
+    --bg: #0a0a0c;
+    --surface: #16171b;
+    --surface-hover: #1c1d22;
+    --border: #262730;
+    --ink: #e8e8ea;
+    --ink-soft: #a6a7ae;
+    --muted: #6c6d76;
+    --accent: #5b8dee;
+    --accent-soft: rgba(91, 141, 238, 0.12);
+    --ok: #3ecf8e;
+    --ok-bg: rgba(62, 207, 142, 0.12);
+    --warn: #e8b34a;
+    --warn-bg: rgba(232, 179, 74, 0.12);
+    --bad: #ef5a5a;
+    --bad-bg: rgba(239, 90, 90, 0.12);
+    --code-bg: #1c1d22;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    margin: 0;
+    background: radial-gradient(1200px 600px at 20% -10%, rgba(91, 141, 238, 0.08), transparent), var(--bg);
+    color: var(--ink);
+    font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    line-height: 1.5;
+  }
+  .page { max-width: 1080px; margin: 0 auto; padding: 2.5rem 1.5rem 5rem; }
+
+  header.masthead { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; margin-bottom: 2rem; flex-wrap: wrap; }
+  .brand { display: flex; align-items: baseline; gap: 0.6rem; }
+  .brand .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 12px var(--accent); display: inline-block; }
+  h1 { font-size: 1.3rem; font-weight: 600; margin: 0; letter-spacing: -0.01em; }
+  .subtitle { color: var(--muted); font-size: 0.85rem; }
+
+  button.run-btn {
+    background: var(--accent);
+    color: #061224;
+    border: none;
+    font-weight: 600;
+    font-size: 0.9rem;
+    padding: 0.65rem 1.2rem;
+    border-radius: 8px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    transition: transform 0.12s ease, box-shadow 0.12s ease, opacity 0.12s ease;
+    box-shadow: 0 1px 0 rgba(255,255,255,0.15) inset, 0 6px 16px -6px rgba(91,141,238,0.55);
+  }
+  button.run-btn:hover:not(:disabled) { transform: translateY(-1px); }
+  button.run-btn:disabled { opacity: 0.6; cursor: default; transform: none; }
+  .spinner {
+    width: 13px; height: 13px; border-radius: 50%;
+    border: 2px solid rgba(6,18,36,0.35); border-top-color: #061224;
+    animation: spin 0.7s linear infinite; display: none;
+  }
+  .spinner.active { display: inline-block; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+    gap: 0.75rem;
+    margin-bottom: 2rem;
+  }
+  .stat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1rem 1.1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+    transition: border-color 0.15s ease;
+  }
+  .stat-card:hover { border-color: #34363f; }
+  .stat-card .n { font-size: 1.7rem; font-weight: 650; font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
+  .stat-card .label { font-size: 0.74rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.03em; }
+  .stat-card.total .n { color: var(--accent); }
+
+  section.panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    margin-bottom: 1.5rem;
+    overflow: hidden;
+  }
+  .panel-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1.1rem 1.3rem;
+    border-bottom: 1px solid var(--border);
+    gap: 1rem;
+    flex-wrap: wrap;
+  }
+  .panel-head h2 { font-size: 0.95rem; font-weight: 600; margin: 0; }
+  .panel-head .hint { color: var(--muted); font-size: 0.8rem; }
+  .panel-body { padding: 1.3rem; }
+
+  #run-result {
+    margin-top: 1rem;
+    padding: 1rem 1.1rem;
+    border-radius: 10px;
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    font-family: ui-monospace, "SF Mono", "Cascadia Code", Consolas, monospace;
+    font-size: 0.82rem;
+    white-space: pre-wrap;
+    word-break: break-word;
+    display: none;
+    max-height: 340px;
+    overflow-y: auto;
+  }
+  #run-result.visible { display: block; }
+  #run-result.error { border-color: rgba(239,90,90,0.4); color: #ffb4b4; }
+
+  .table-scroll { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+  th, td { text-align: left; padding: 0.65rem 0.9rem; border-bottom: 1px solid var(--border); white-space: nowrap; }
+  th { color: var(--muted); font-weight: 600; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.03em; position: sticky; top: 0; background: var(--surface); }
+  tbody tr:hover { background: var(--surface-hover); }
+  td.company { font-weight: 550; }
+  td a { color: var(--accent); text-decoration: none; }
+  td a:hover { text-decoration: underline; }
+
+  .pill {
+    display: inline-block;
+    font-size: 0.72rem;
+    font-weight: 600;
+    padding: 0.18rem 0.55rem;
+    border-radius: 999px;
+    letter-spacing: 0.01em;
+  }
+  .pill.status-New, .pill.status-Pending { background: rgba(108,109,118,0.16); color: var(--ink-soft); }
+  .pill.status-Qualified, .pill.status-Sent, .pill.status-Generated { background: var(--ok-bg); color: var(--ok); }
+  .pill.status-Needs-Review, .pill.status-Failed { background: var(--warn-bg); color: var(--warn); }
+  .pill.status-Disqualified, .pill.status-Closed { background: var(--bad-bg); color: var(--bad); }
+  .pill.status-Waiting-Reply, .pill.status-Follow-up-Sent, .pill.status-Replied { background: var(--accent-soft); color: var(--accent); }
+
+  .empty-state { color: var(--muted); font-size: 0.88rem; padding: 2rem 0; text-align: center; }
+  .skeleton { background: linear-gradient(90deg, var(--surface) 25%, var(--surface-hover) 37%, var(--surface) 63%); background-size: 400% 100%; animation: shimmer 1.4s ease infinite; border-radius: 6px; }
+  @keyframes shimmer { 0% { background-position: 100% 0; } 100% { background-position: -100% 0; } }
+
+  footer.foot { color: var(--muted); font-size: 0.78rem; text-align: center; margin-top: 2.5rem; }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <header class="masthead">
+    <div class="brand">
+      <span class="dot"></span>
+      <div>
+        <h1>AI Business Development Agent</h1>
+        <div class="subtitle">Live demo dashboard — reads directly from your Google Sheet</div>
+      </div>
+    </div>
+    <button class="run-btn" id="run-btn" onclick="runPipeline()">
+      <span class="spinner" id="run-spinner"></span>
+      <span id="run-btn-label">Run Pipeline</span>
+    </button>
+  </header>
+
+  <div class="stats-grid" id="stats-grid">
+    <div class="stat-card total"><div class="n skeleton">&nbsp;</div><div class="label">Total</div></div>
+  </div>
+
+  <section class="panel">
+    <div class="panel-head">
+      <h2>Pipeline Execution</h2>
+      <span class="hint">Triggers the real Discovery → ... → Telegram Summary chain</span>
+    </div>
+    <div class="panel-body">
+      <div id="run-idle" style="color: var(--muted); font-size: 0.88rem;">Click "Run Pipeline" to trigger a live run against your real Google Sheet, Gemini, and Telegram.</div>
+      <div id="run-result"></div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-head">
+      <h2>Companies</h2>
+      <span class="hint" id="companies-count">Loading…</span>
+    </div>
+    <div class="table-scroll">
+      <table>
+        <thead>
+          <tr>
+            <th>Company</th>
+            <th>Country</th>
+            <th>Industry</th>
+            <th>Status</th>
+            <th>Email Status</th>
+            <th>Best Service</th>
+            <th>Decision Maker</th>
+            <th>Business Email</th>
+          </tr>
+        </thead>
+        <tbody id="companies-body">
+          <tr><td colspan="8" class="empty-state">Loading companies…</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <footer class="foot">Minimal demo build — real data, real pipeline, no mock content.</footer>
+</div>
+
+<script>
+  function escapeHtml(value) {
+    return String(value ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  }
+
+  function statusPillClass(status) {
+    return 'pill status-' + String(status || 'New').replace(/\s+/g, '-');
+  }
+
+  async function loadStats() {
+    const grid = document.getElementById('stats-grid');
+    try {
+      const res = await fetch('/api/stats');
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.message || 'Failed to load stats');
+
+      const order = ['New', 'Qualified', 'Disqualified', 'Needs Review', 'Waiting Reply', 'Follow-up Sent', 'Replied', 'Closed'];
+      let html = '<div class="stat-card total"><div class="n">' + data.total + '</div><div class="label">Total</div></div>';
+      for (const status of order) {
+        const count = data.byStatus[status] || 0;
+        html += '<div class="stat-card"><div class="n">' + count + '</div><div class="label">' + escapeHtml(status) + '</div></div>';
+      }
+      grid.innerHTML = html;
+    } catch (err) {
+      grid.innerHTML = '<div class="stat-card"><div class="n" style="color: var(--bad); font-size: 0.95rem;">Error</div><div class="label">' + escapeHtml(err.message) + '</div></div>';
+    }
+  }
+
+  async function loadCompanies() {
+    const body = document.getElementById('companies-body');
+    const countEl = document.getElementById('companies-count');
+    try {
+      const res = await fetch('/api/companies');
+      const companies = await res.json();
+      if (!res.ok) throw new Error(companies.message || 'Failed to load companies');
+
+      countEl.textContent = companies.length + ' compan' + (companies.length === 1 ? 'y' : 'ies');
+
+      if (companies.length === 0) {
+        body.innerHTML = '<tr><td colspan="8" class="empty-state">No companies in the CRM yet.</td></tr>';
+        return;
+      }
+
+      body.innerHTML = companies.map(function (c) {
+        return '<tr>' +
+          '<td class="company"><a href="' + escapeHtml(c.website) + '" target="_blank" rel="noopener">' + escapeHtml(c.companyName) + '</a></td>' +
+          '<td>' + escapeHtml(c.country) + '</td>' +
+          '<td>' + escapeHtml(c.industry) + '</td>' +
+          '<td><span class="' + statusPillClass(c.status) + '">' + escapeHtml(c.status) + '</span></td>' +
+          '<td><span class="' + statusPillClass(c.emailStatus) + '">' + escapeHtml(c.emailStatus) + '</span></td>' +
+          '<td>' + (escapeHtml(c.bestMatchingService) || '—') + '</td>' +
+          '<td>' + (escapeHtml(c.decisionMaker) || '—') + '</td>' +
+          '<td>' + (escapeHtml(c.businessEmail) || '—') + '</td>' +
+        '</tr>';
+      }).join('');
+    } catch (err) {
+      body.innerHTML = '<tr><td colspan="8" class="empty-state" style="color: var(--bad);">' + escapeHtml(err.message) + '</td></tr>';
+      countEl.textContent = 'Error';
+    }
+  }
+
+  async function runPipeline() {
+    const btn = document.getElementById('run-btn');
+    const spinner = document.getElementById('run-spinner');
+    const label = document.getElementById('run-btn-label');
+    const idle = document.getElementById('run-idle');
+    const resultEl = document.getElementById('run-result');
+
+    btn.disabled = true;
+    spinner.classList.add('active');
+    label.textContent = 'Running…';
+    idle.style.display = 'none';
+    resultEl.classList.remove('visible', 'error');
+    resultEl.textContent = '';
+
+    try {
+      const res = await fetch('/run-pipeline', { method: 'POST' });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.message || 'Pipeline run failed');
+
+      resultEl.classList.add('visible');
+      resultEl.textContent = JSON.stringify(data, null, 2);
+
+      await Promise.all([loadStats(), loadCompanies()]);
+    } catch (err) {
+      resultEl.classList.add('visible', 'error');
+      resultEl.textContent = 'Error: ' + err.message;
+    } finally {
+      btn.disabled = false;
+      spinner.classList.remove('active');
+      label.textContent = 'Run Pipeline';
+    }
+  }
+
+  loadStats();
+  loadCompanies();
+</script>
+</body>
+</html>

@@ -1,0 +1,19 @@
+node_modules/
+dist/
+.env
+
+logs/*
+!logs/.gitkeep
+
+exports/*
+!exports/.gitkeep
+
+# secrets — never committed
+credentials/
+
+# harness/editor local config
+.claude/
+
+# large source recordings/specs — not code, too large for git
+*.mp4
+*.pdf
